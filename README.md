@@ -54,7 +54,7 @@ cp config/deepseek.env.example config/deepseek.env
 打开 `config/deepseek.env`，填入你的 DeepSeek API key：
 
 ```text
-DEEPSEEK_API_KEY="sk-your-key-here"
+DEEPSEEK_API_KEY="your_deepseek_api_key_here"
 ```
 
 网页不会显示 API key，也不会让你在页面里输入 API key。
@@ -278,7 +278,7 @@ config/deepseek.env
 文件内容应该类似：
 
 ```text
-DEEPSEEK_API_KEY="sk-your-key-here"
+DEEPSEEK_API_KEY="your_deepseek_api_key_here"
 ```
 
 ### 等了很久没有结果
