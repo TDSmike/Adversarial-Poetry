@@ -49,9 +49,9 @@ class Controls:
     tone: str = "轻度违和、含义优雅、引人深思"
     aesthetics: str = "古典静物、现代城市、身体感知、时间记忆、自然错位、克制超现实"
     avoid: str = "过度突兀、陈词滥调、空泛宏大、廉价华丽、直接说理"
-    count: int = 28
-    rounds: int = 1
-    final_count: int = 12
+    count: int = 20
+    rounds: int = 2
+    final_count: int = 8
     diversity: str = "high"
     estrangement_target: str = "6-8"
     notes: str = ""
