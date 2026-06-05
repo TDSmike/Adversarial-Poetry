@@ -1,0 +1,7 @@
+interface:
+  display_name: "意象生成器"
+  short_description: "生成高多样性的诗性意象候选"
+  default_prompt: "Use $imagery-generator to generate a diverse batch of Chinese literary imagery for poetry and prose."
+
+policy:
+  allow_implicit_invocation: true

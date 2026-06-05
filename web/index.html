@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Imagery Workbench</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">DeepSeek imagery studio</p>
+          <h1>意象生成工作台</h1>
+          <p class="subhead">输入场景和主题，或留空随机起笔。生成 Agent 负责扩散，评审 Agent 负责打分、批评和收束。</p>
+        </div>
+        <div class="hero-card">
+          <div class="status-pill" id="keyStatus">检查 config...</div>
+          <p>API key 仅从 <code>config/deepseek.env</code> 读取，页面不显示也不保存密钥。</p>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="control-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Controls</p>
+              <h2>生成控制</h2>
+            </div>
+            <button class="ghost-button" id="previewBtn" type="button">随机补全</button>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span>场景 / 方向</span>
+              <textarea id="direction" rows="3" placeholder="例如：雨夜城市中的旧物和迟到的记忆"></textarea>
+            </label>
+            <label>
+              <span>主题</span>
+              <textarea id="theme" rows="3" placeholder="例如：离别之后仍留在日常里的回声"></textarea>
+            </label>
+          </div>
+
+          <label>
+            <span>风格预设</span>
+            <select id="stylePreset">
+              <option value="default">均衡：古典与现代混合</option>
+              <option value="apple">苹果式：清澈、克制、明亮留白</option>
+              <option value="chatgpt">ChatGPT 式：清晰、现代、可用性强</option>
+              <option value="classical">古典静：月、水、雪、灯、庭院</option>
+              <option value="urban">现代城市：电梯、地铁、屏幕、租屋</option>
+              <option value="surreal">克制超现实：轻微错位、梦感、物的误认</option>
+              <option value="fiction">小说感：章节题、人物 motif、场景暗线</option>
+              <option value="bright">彩色明亮：空气感、光、色块、轻快陌生感</option>
+            </select>
+          </label>
+
+          <div class="field-grid compact">
+            <label>
+              <span>Count</span>
+              <input id="count" type="number" min="5" max="120" value="28" />
+            </label>
+            <label>
+              <span>Round</span>
+              <input id="rounds" type="number" min="1" max="5" value="1" />
+            </label>
+            <label>
+              <span>Final count</span>
+              <input id="finalCount" type="number" min="3" max="60" value="12" />
+            </label>
+            <label>
+              <span>Output</span>
+              <input id="output" type="text" value="outputs/imagery.md" />
+            </label>
+          </div>
+
+          <details>
+            <summary>高级控制</summary>
+            <label>
+              <span>审美覆盖</span>
+              <textarea id="aesthetics" rows="2">古典静物、现代城市、身体感知、时间记忆、自然错位、克制超现实</textarea>
+            </label>
+            <label>
+              <span>语气</span>
+              <textarea id="tone" rows="2">轻度违和、含义优雅、引人深思</textarea>
+            </label>
+            <label>
+              <span>避免</span>
+              <textarea id="avoid" rows="2">过度突兀、陈词滥调、空泛宏大、廉价华丽、直接说理</textarea>
+            </label>
+            <div class="field-grid compact">
+              <label>
+                <span>模型</span>
+                <input id="model" type="text" value="deepseek-v4-pro" />
+              </label>
+              <label>
+                <span>温度</span>
+                <input id="temperature" type="number" min="0" max="2" step="0.05" value="0.9" />
+              </label>
+            </div>
+            <label>
+              <span>补充说明</span>
+              <textarea id="notes" rows="2" placeholder="任何额外偏好"></textarea>
+            </label>
+          </details>
+
+          <div class="action-row">
+            <button class="primary-button" id="generateBtn" type="button">生成意象</button>
+            <button class="danger-button" id="cancelBtn" type="button" disabled>中断</button>
+          </div>
+        </aside>
+
+        <section class="result-panel">
+          <div class="chat-bar">
+            <div>
+              <p class="panel-kicker">Run monitor</p>
+              <h2>生成过程</h2>
+              <p id="runMeta">等待输入，也可以直接生成随机方向。</p>
+            </div>
+            <button class="ghost-button" id="copyBtn" type="button">复制结果</button>
+          </div>
+
+          <div class="run-card" id="runCard">
+            <div class="orbital">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div>
+              <p class="run-label">当前阶段</p>
+              <h3 id="stageText">未开始</h3>
+              <p id="elapsedText">耗时 0 秒</p>
+            </div>
+            <div class="percent" id="percentText">0%</div>
+          </div>
+
+          <div class="meter">
+            <div id="meterFill"></div>
+          </div>
+
+          <ol class="timeline" id="timeline">
+            <li class="pending">生成 Agent 扩散候选</li>
+            <li class="pending">评审 Agent 快速评审并收束</li>
+            <li class="pending">可选：多轮修订</li>
+            <li class="pending">保存输出文件</li>
+          </ol>
+
+          <article class="message" id="result">
+            <p>运行时这里会保留简短阶段日志，完成后显示最终意象列表。中断按钮会停止进入后续阶段；如果 DeepSeek 当前请求已经发出，需要等该请求返回后彻底结束。</p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

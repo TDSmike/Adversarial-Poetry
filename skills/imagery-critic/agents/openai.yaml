@@ -1,0 +1,7 @@
+interface:
+  display_name: "意象评审"
+  short_description: "多维打分并批评诗性意象"
+  default_prompt: "Use $imagery-critic to score, critique, and refine a batch of Chinese literary imagery."
+
+policy:
+  allow_implicit_invocation: true
